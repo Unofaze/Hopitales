@@ -44,10 +44,11 @@ def sprite_patient(sprites_list):
     return sprites_list[randint(0, len(sprites_list) - 1)]
 
 class Patient:
-    def __init__(self, gravite_probleme = randint(1, 10)):
+    def __init__(self):
         self.nom = nom_patient()
-        self.gravite_probleme = gravite_probleme
+        self.gravite_probleme = randint(1, 10)
         self.sprite = sprite_patient(sprites_patients)
+        self.temps_debut_soin = None
 
         if self.sprite in sprites_patients[0:4]:
             self.type_client = "client 1"
@@ -79,7 +80,30 @@ class Patient:
     def set_gravite_probleme(self, new_gravite_probleme):
         self.gravite_probleme = new_gravite_probleme
 
-# ! Ne surtout pas supprimer, je vais la mettre à un autre endroit!
+    def temps_de_soin(self):
+        '''
+        Retourne le temps de soin en millisecondes en fonction de la gravité du problème du patient.
+        '''
+        if self.gravite_probleme <= 2:
+            return 5000     # 5 secondes
+        elif self.gravite_probleme == 3:
+            return 10000    # 10 secondes
+        elif self.gravite_probleme <= 6:
+            return 25000    # 25 secondes
+        else:
+            return 30000    # 30 secondes
+
+    def temps_de_soin_restant(self):
+        '''
+        Retourne le temps de soin restant en millisecondes en fonction du temps écoulé depuis le début du soin.
+        '''
+        if self.temps_debut_soin is None:
+            return self.temps_de_soin()
+        temps_ecoule_ms = pygame.time.get_ticks() - self.temps_debut_soin
+        temps_restant_ms = self.temps_de_soin() - temps_ecoule_ms
+        return max(0, temps_restant_ms)
+
+# ! Ne surtout pas supprimer, je vais la mettre à un autre endroit !
 
 #    # Méthode pour afficher les détails du patients
 #    def afficher_details(self):
@@ -150,7 +174,8 @@ class GestionnaireHospitalier:
 
     def assigner_patient_a_chambre(self, num_chambre):
         if self.patient_en_cours is not None and self.chambres[num_chambre] == 0:
-            self.chambres[num_chambre] = 1
+            self.chambres[num_chambre] = self.patient_en_cours.nom
+            self.patient_en_cours.temps_debut_soin = pygame.time.get_ticks()
             self.patients_en_soin.append(self.patient_en_cours)
             self.patient_en_cours = None
         else:
@@ -164,6 +189,15 @@ class GestionnaireHospitalier:
 
         if self.patient_en_cours is None and not self.file_d_attente.est_vide():
             self.patient_en_cours = self.file_d_attente.defile()
+
+    def mettre_a_jour_soins(self):
+        for patient in self.patients_en_soin:
+            if patient.temps_de_soin_restant() <= 0:
+                for chambre, nom_patient in self.chambres.items():
+                    if nom_patient == patient.nom:
+                        self.chambres[chambre] = 0
+                        break
+                self.patients_en_soin.remove(patient)
 
     def draw_salle_d_attente(self):
         config.screen.fill(config.COULEUR_FOND)
