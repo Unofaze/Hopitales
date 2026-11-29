@@ -26,7 +26,7 @@ def dico_chambre():
     Chaque chambre a une valeur associée de 0, ce qui signifie qu'elle est libre. (elle vaut 1 si elle est occupée)
     '''
     chambres = {}
-    for i in range(1, 21):
+    for i in range(1, 9):
         chambres[i] = 0
     return chambres
     
@@ -172,7 +172,7 @@ class GestionnaireHospitalier:
         return None
 
     def nouveau_patient_dans_la_file_d_attente(self, maintenant_ms):
-        if self.chambres_libres() != [] and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
+        if len(self.chambres_libres()) > len(self.file_d_attente) and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
             self.file_d_attente.enfile(Patient(self.chambres))
             self.dernier_ajout_ms = maintenant_ms
         else:
@@ -195,6 +195,17 @@ class GestionnaireHospitalier:
 
         if self.patient_en_cours is None and not self.file_d_attente.est_vide():
             self.patient_en_cours = self.file_d_attente.defile()
+
+    def secondes_restantes_patient(self, nom_patient):
+        secondes = 0
+        i = 0
+        trouve = False
+        while i < len(self.patients_en_soin) and not trouve:
+            if self.patients_en_soin[i].nom == nom_patient:
+                secondes = self.patients_en_soin[i].temps_de_soin_restant() // 1000
+                trouve = True
+            i = i + 1
+        return secondes
 
     def mettre_a_jour_soins(self):
         for patient in self.patients_en_soin:
@@ -221,7 +232,7 @@ class GestionnaireHospitalier:
             sprite_scaled = config.scale_fit(self.patient_en_cours.sprite, max_w, max_h)
 
             sprite_rect = sprite_scaled.get_rect()
-            sprite_rect.x = rect_scene.x + round(rect_scene.width * (70 / 180))
+            sprite_rect.x = rect_scene.x + round(rect_scene.width * (30 / 180))
             sprite_rect.y = rect_scene.y + round(rect_scene.height * (16 / 109))
             sprite_rect.right = min(sprite_rect.right, rect_scene.right)
             config.screen.blit(sprite_scaled, sprite_rect.topleft)
@@ -254,8 +265,11 @@ class GestionnaireHospitalier:
         config.screen.blit(ordi_scaled, ordi_rect.topleft)
 
         for chambre in self.chambres:
-            if chambre in self.chambres_libres():
-                config.afficher_texte(f"Chambre {chambre}: Libre", rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, (0, 0, 0))
+            if chambre in self.chambres:
+                if self.chambres[chambre] != 0:
+                    config.afficher_texte(f"Chambre {chambre}: Occupée par {self.chambres[chambre]}. Il sera guéri dans {self.secondes_restantes_patient(self.chambres[chambre])} secondes", rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, (0, 0, 0))
+                else:
+                    config.afficher_texte(f"Chambre {chambre}: Libre", rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, (0, 0, 0))
                 ecran_accueil.bouton_menus(rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, 30)
             if pygame.mouse.get_pressed()[0] and ecran_accueil.bouton_menus(rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, 30):
                 if self.patient_en_cours is not None:
@@ -263,5 +277,3 @@ class GestionnaireHospitalier:
                     return "first_person"
 
         return scene_affichee
-
-
