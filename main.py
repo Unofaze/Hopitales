@@ -71,7 +71,7 @@ while gameRunning:
 
     elif scene_en_cours == "ordi":
         config.screen.fill((0, 0, 0))
-        hopital_manager.draw_ordi()  
+        scene_en_cours = hopital_manager.draw_ordi(scene_en_cours)
 
     pygame.display.flip()
 

@@ -135,7 +135,7 @@ class GestionnaireHospitalier:
 
         self.fond_salle_d_attente = pygame.image.load("hopital pour projet nsi/fps/salle d'attente.png").convert_alpha()
         self.bureau = pygame.image.load("hopital pour projet nsi/fps/bureau.png").convert_alpha()
-        self.ordi = pygame.image.load("ecran_vue_fps_placeholder.png").convert_alpha()
+        self.ordi = pygame.image.load("hopital pour projet nsi/fps/fond_scene_ordi.png").convert_alpha()
 
     def get_delai_arrivee_ms(self):
         return self.delai_arrivee_ms
@@ -221,8 +221,8 @@ class GestionnaireHospitalier:
             sprite_scaled = config.scale_fit(self.patient_en_cours.sprite, max_w, max_h)
 
             sprite_rect = sprite_scaled.get_rect()
-            sprite_rect.x = rect_scene.x + round(rect_scene.width * (92 / 180))
-            sprite_rect.bottom = rect_scene.bottom
+            sprite_rect.x = rect_scene.x + round(rect_scene.width * (70 / 180))
+            sprite_rect.y = rect_scene.y + round(rect_scene.height * (16 / 109))
             sprite_rect.right = min(sprite_rect.right, rect_scene.right)
             config.screen.blit(sprite_scaled, sprite_rect.topleft)
 
@@ -248,17 +248,20 @@ class GestionnaireHospitalier:
         bureau_rect = bureau_scaled.get_rect(midbottom=rect_scene.midbottom)
         config.screen.blit(bureau_scaled, bureau_rect.topleft)
 
-    def draw_ordi(self):        
+    def draw_ordi(self, scene_affichee):        
         ordi_scaled = config.scale_fit(self.ordi, rect_scene.width, rect_scene.height)
         ordi_rect = ordi_scaled.get_rect(midbottom=rect_scene.midbottom)
         config.screen.blit(ordi_scaled, ordi_rect.topleft)
 
         for chambre in self.chambres:
             if chambre in self.chambres_libres():
-                config.afficher_texte(f"Chambre {chambre}: Libre", 10, 10 + (chambre - 1) * 30, 200, (0, 255, 0))
-                ecran_accueil.bouton_menus(10, 10 + (chambre - 1) * 30, 200, 30)
-            if pygame.mouse.get_pressed()[0] and ecran_accueil.bouton_menus(10, 10 + (chambre - 1) * 30, 200, 30):
-                self.assigner_patient_a_chambre(chambre)
+                config.afficher_texte(f"Chambre {chambre}: Libre", rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, (0, 0, 0))
+                ecran_accueil.bouton_menus(rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, 30)
+            if pygame.mouse.get_pressed()[0] and ecran_accueil.bouton_menus(rect_scene.x + 25, 15 + (chambre - 1) * 50, 200, 30):
+                if self.patient_en_cours is not None:
+                    self.assigner_patient_a_chambre(chambre)
+                    return "first_person"
 
+        return scene_affichee
 
 
