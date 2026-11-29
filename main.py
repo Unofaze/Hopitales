@@ -52,6 +52,7 @@ while gameRunning:
 
     if scene_en_cours != "menu":
         hopital_manager.mettre_a_jour_accueil()
+        hopital_manager.mettre_a_jour_soins()
 
     if scene_en_cours == "menu":
         ecran_accueil.draw()
