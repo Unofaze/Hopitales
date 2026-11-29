@@ -30,10 +30,15 @@ def dico_chambre():
         chambres[i] = 0
     return chambres
     
-def nom_patient():
+def nom_patient(chambres):
     prenoms = ["Alice", "Bob", "Charlie", "David", "Amélie", "Frank", "Patrick", "Anna", "Erwan", "Julia"]
     noms = ["Dupont", "Martin", "Bernard", "Dubois", "Robert", "Richard", "Thomas", "Petit", "Rossi", "Smith"]
-    return random.choice(prenoms) + " " + random.choice(noms)
+
+    nom = random.choice(prenoms) + " " + random.choice(noms)
+    while nom in chambres.values():
+        nom = random.choice(prenoms) + " " + random.choice(noms)
+
+    return nom
 
 def stuck_problem():
     thing = ["un 36 tonnes", "un Boeing 747", "un TGV Inoui", "une pastèque", "un câble USB-C vers HDMI", "un bout de peau de pomme", "1 milliard de petit pois", "une poire", "un vélo"]
@@ -44,8 +49,8 @@ def sprite_patient(sprites_list):
     return sprites_list[randint(0, len(sprites_list) - 1)]
 
 class Patient:
-    def __init__(self):
-        self.nom = nom_patient()
+    def __init__(self, chambres):
+        self.nom = nom_patient(chambres)
         self.gravite_probleme = randint(1, 10)
         self.sprite = sprite_patient(sprites_patients)
         self.temps_debut_soin = None
@@ -130,6 +135,7 @@ class GestionnaireHospitalier:
 
         self.fond_salle_d_attente = pygame.image.load("hopital pour projet nsi/fps/salle d'attente.png").convert_alpha()
         self.bureau = pygame.image.load("hopital pour projet nsi/fps/bureau.png").convert_alpha()
+        self.ordi = pygame.image.load("ecran_vue_fps_placeholder.png").convert_alpha()
 
     def get_delai_arrivee_ms(self):
         return self.delai_arrivee_ms
@@ -167,7 +173,7 @@ class GestionnaireHospitalier:
 
     def nouveau_patient_dans_la_file_d_attente(self, maintenant_ms):
         if self.chambres_libres() != [] and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
-            self.file_d_attente.enfile(Patient())
+            self.file_d_attente.enfile(Patient(self.chambres()))
             self.dernier_ajout_ms = maintenant_ms
         else:
             return None
@@ -242,9 +248,8 @@ class GestionnaireHospitalier:
         bureau_rect = bureau_scaled.get_rect(midbottom=rect_scene.midbottom)
         config.screen.blit(bureau_scaled, bureau_rect.topleft)
 
-    def draw_ordi(self):
-        ordi = pygame.image.load("ecran_vue_fps_placeholder.png").convert_alpha()
-        ordi_scaled = config.scale_fit(ordi, rect_scene.width, rect_scene.height)
+    def draw_ordi(self):        
+        ordi_scaled = config.scale_fit(self.ordi, rect_scene.width, rect_scene.height)
         ordi_rect = ordi_scaled.get_rect(midbottom=rect_scene.midbottom)
         config.screen.blit(ordi_scaled, ordi_rect.topleft)
 
