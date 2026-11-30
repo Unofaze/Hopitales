@@ -10,9 +10,9 @@ screen = pygame.display.set_mode((screen_width, screen_height))
 
 camera_x, camera_y = 0, 0
 
-zoom = 1.0
-ZOOM_MIN = 0.5
-ZOOM_MAX = 2.0
+zoom = 6.5
+ZOOM_MIN = 6.0
+ZOOM_MAX = 8.0
 ZOOM_PAS = 0.1
 
 scenes = [
@@ -100,6 +100,20 @@ class File:
             self.enfile(temp.defile())
 
         print("|" + chaine)
+
+    def longueur(self):
+        compteur = 0
+        file_temporaire = File()
+
+        while not self.est_vide():
+            element = self.defile()
+            compteur = compteur + 1
+            file_temporaire.enfile(element)
+
+        while not file_temporaire.est_vide():
+            self.enfile(file_temporaire.defile())
+
+        return compteur
 
 def afficher_texte(texte, x, y, maxi, couleur, font=None):
     """

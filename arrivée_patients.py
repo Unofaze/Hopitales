@@ -172,7 +172,7 @@ class GestionnaireHospitalier:
         return None
 
     def nouveau_patient_dans_la_file_d_attente(self, maintenant_ms):
-        if len(self.chambres_libres()) > len(self.file_d_attente) and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
+        if len(self.chambres_libres()) > self.file_d_attente.longueur() and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
             self.file_d_attente.enfile(Patient(self.chambres))
             self.dernier_ajout_ms = maintenant_ms
         else:

@@ -1,13 +1,15 @@
 import config
 import game_map
-import hospital
 import ecran_accueil
 import pygame
 import arrivée_patients
 
+
 dragging = False
 scene_en_cours = "menu"
 hopital_manager = arrivée_patients.GestionnaireHospitalier(3000) # 3000 millisecondes = 3 secondes (temps entre l'arrivée de chaque patient)
+
+game_map.charger_carte("hopital pour projet nsi/map complete.tmx")
 
 gameRunning = True
 while gameRunning:
@@ -42,6 +44,7 @@ while gameRunning:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     scene_en_cours = "third_person"
+                    game_map.centrer_camera()
                 elif event.key == pygame.K_a:
                     scene_en_cours = "ordi"
 
@@ -58,12 +61,12 @@ while gameRunning:
         ecran_accueil.draw()
         if ecran_accueil.est_clique_play():
             scene_en_cours = "third_person"
+            game_map.centrer_camera()
 
     elif scene_en_cours == "third_person":
         game_map.cameraLimit()
         config.screen.fill((0, 0, 0))
         game_map.draw()
-        hospital.draw()
 
     elif scene_en_cours == "first_person":
         config.screen.fill((0, 0, 0))
