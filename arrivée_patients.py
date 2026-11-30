@@ -4,6 +4,7 @@ import random
 from random import randint
 import config
 import ecran_accueil
+import game_map
 
 sprites_patients = [
     pygame.image.load("hopital pour projet nsi/fps/client 1/c1b.png").convert_alpha(),
@@ -108,18 +109,6 @@ class Patient:
         temps_restant_ms = self.temps_de_soin() - temps_ecoule_ms
         return max(0, temps_restant_ms)
 
-# ! Ne surtout pas supprimer, je vais la mettre à un autre endroit !
-
-#    # Méthode pour afficher les détails du patients
-#    def afficher_details(self):
-#        if self.probleme == "un contrôle à faire":
-#            config.afficher_texte("Le patient a" + self.probleme, config.screen_width*3/4, config.screen_height//2, config.screen_width*3/4+100, (0, 0, 0))
-#        elif self.probleme == "un membre à emputer":
-#            config.afficher_texte("Le patient doit se faire emputer un membre ", config.screen_width*3/4, config.screen_height//2, config.screen_width*3/4+100, (0, 0, 0))
-#        else:
-#            config.afficher_texte("Le patient a " + self.probleme, config.screen_width*3/4, config.screen_height//2, config.screen_width*3/4+100, (0, 0, 0))
-#        config.afficher_texte("La gravité du problème est :" + str(self.gravite_probleme) + " sur une échelle de 1 à 10.", config.screen_width*3/4, config.screen_height//2 + 50, config.screen_width*3/4+100, (0, 0, 0))
-
     def message(self):
         return f"Bonjour, je m'appelle {self.nom}. Je viens parce que j'ai {self.probleme}."
 
@@ -172,7 +161,7 @@ class GestionnaireHospitalier:
         return None
 
     def nouveau_patient_dans_la_file_d_attente(self, maintenant_ms):
-        if len(self.chambres_libres()) > self.file_d_attente.longueur() and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
+        if len(game_map.images_affichees) < 2 and len(self.chambres_libres()) > self.file_d_attente.longueur() and maintenant_ms - self.dernier_ajout_ms >= self.delai_arrivee_ms:
             self.file_d_attente.enfile(Patient(self.chambres))
             self.dernier_ajout_ms = maintenant_ms
         else:

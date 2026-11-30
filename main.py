@@ -10,6 +10,7 @@ scene_en_cours = "menu"
 hopital_manager = arrivée_patients.GestionnaireHospitalier(3000) # 3000 millisecondes = 3 secondes (temps entre l'arrivée de chaque patient)
 
 game_map.charger_carte("hopital pour projet nsi/map complete.tmx")
+game_map.charger_images_objets(["hopital pour projet nsi/bandages.png", "hopital pour projet nsi/sang.png", "hopital pour projet nsi/pisse.png"])
 
 gameRunning = True
 while gameRunning:
@@ -23,6 +24,9 @@ while gameRunning:
 
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 2:
                 dragging = False
+
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                game_map.gerer_clic_objet(event.pos)
 
             elif event.type == pygame.MOUSEMOTION and dragging:
                 dx, dy = event.rel
@@ -53,10 +57,6 @@ while gameRunning:
                 if event.key == pygame.K_a:
                     scene_en_cours = "first_person"
 
-    if scene_en_cours != "menu":
-        hopital_manager.mettre_a_jour_accueil()
-        hopital_manager.mettre_a_jour_soins()
-
     if scene_en_cours == "menu":
         ecran_accueil.draw()
         if ecran_accueil.est_clique_play():
@@ -75,6 +75,12 @@ while gameRunning:
     elif scene_en_cours == "ordi":
         config.screen.fill((0, 0, 0))
         scene_en_cours = hopital_manager.draw_ordi(scene_en_cours)
+
+    if scene_en_cours != "menu":
+        hopital_manager.mettre_a_jour_accueil()
+        hopital_manager.mettre_a_jour_soins()
+        game_map.update_objets()
+        game_map.draw_compteur_problemes()
 
     pygame.display.flip()
 
